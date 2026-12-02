@@ -89,6 +89,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-spac
 <div id="admin" class="card" hidden></div>
 </div>
 </main>
+<p style="text-align:center;font-size:11px;color:var(--mut);margin:0 0 20px">build 2026-12-02 · calendar</p>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -282,9 +283,10 @@ function render(){
   $("pick").hidden=!(S.admin&&ids.length);
   $("sel").innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(S.emps[id].name)}${id===S.me?" (me)":""}</option>`).join("");if(S.view)$("sel").value=S.view;
   const e=S.emps[S.view];$("who").textContent=e?`${e.name} · ${t("startedOn",e.start?fmtD(e.start):"-")}${S.admin?" · "+t("adminTag"):""}`:(S.admin?t("adminTag"):"");
-  if(S.view){const ys=new Set([NOW.getFullYear(),S.year]);items(S.view).forEach(i=>ys.add(+i.from.slice(0,4)));
-    $("yr").innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<option>${y}</option>`).join("");$("yr").value=S.year;renderBal();renderAdj();renderHist();calc()}
-  renderAdmin();renderCal();
+  try{if(S.view){const ys=new Set([NOW.getFullYear(),S.year]);items(S.view).forEach(i=>ys.add(+i.from.slice(0,4)));
+    $("yr").innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<option>${y}</option>`).join("");$("yr").value=S.year;renderBal();renderAdj();renderHist();calc()}}catch(e){console.error(e);toast("Error: "+e.message)}
+  try{renderAdmin()}catch(e){console.error(e)}
+  try{renderCal()}catch(e){console.error(e);const b=$("cal");b.hidden=false;b.textContent="Calendar error: "+e.message}
 }
 function renderCal(){
   const box=$("cal");box.hidden=!S.admin;if(!S.admin)return;
